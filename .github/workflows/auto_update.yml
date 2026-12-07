@@ -1,0 +1,37 @@
+name: Auto Update Drinks Data
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得最新專案檔案
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安裝 Gemini 套件
+        run: pip install google-genai
+
+      - name: 執行自動抓菜單與活動腳本
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python update_drinks.py
+
+      - name: 自動儲存並更新網站資料
+        run: |
+          git config user.name "DrinkBot"
+          git config user.email "bot@users.noreply.github.com"
+          git add drinks.json
+          git commit -m "chore: 自動更新手搖飲推薦與活動資料" || exit 0
+          git push
