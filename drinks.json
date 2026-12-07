@@ -1,0 +1,47 @@
+{
+  "last_updated": "2026-12-07",
+  "brands": [
+    {
+      "name": "50嵐（高雄區）",
+      "drinks": [
+        { "name": "四季春珍波椰", "type": "純茶", "caffeine_free": false, "tag": "店長推薦", "promo": "" },
+        { "name": "麵茶紅茶拿鐵", "type": "鮮奶茶", "caffeine_free": false, "tag": "高雄限定推薦", "promo": "" },
+        { "name": "重焙烏龍拿鐵", "type": "鮮奶茶", "caffeine_free": false, "tag": "店長推薦", "promo": "" },
+        { "name": "芒果青", "type": "果茶", "caffeine_free": false, "tag": "店長推薦", "promo": "" }
+      ]
+    },
+    {
+      "name": "茶の魔手",
+      "drinks": [
+        { "name": "山楂烏龍", "type": "果茶", "caffeine_free": false, "tag": "經典必喝", "promo": "" },
+        { "name": "藍莓凍奶茶", "type": "奶茶", "caffeine_free": false, "tag": "人氣推薦", "promo": "" },
+        { "name": "台灣青茶", "type": "純茶", "caffeine_free": false, "tag": "招牌純茶", "promo": "" }
+      ]
+    },
+    {
+      "name": "麻古茶坊",
+      "drinks": [
+        { "name": "芝芝葡萄果粒", "type": "特調", "caffeine_free": false, "tag": "季節限定", "promo": "秋冬回歸熱賣" },
+        { "name": "柳橙果粒茶", "type": "果茶", "caffeine_free": false, "tag": "官方推薦", "promo": "" },
+        { "name": "金萱雙Q", "type": "純茶", "caffeine_free": false, "tag": "官方推薦", "promo": "" }
+      ]
+    },
+    {
+      "name": "萬波",
+      "drinks": [
+        { "name": "紅蘋島嶼", "type": "果茶", "caffeine_free": false, "tag": "店長推薦", "promo": "" },
+        { "name": "島嶼檸檬茶王", "type": "果茶", "caffeine_free": false, "tag": "店長推薦", "promo": "" },
+        { "name": "冬瓜檸檬", "type": "特調", "caffeine_free": true, "tag": "店長推薦", "promo": "" },
+        { "name": "麥仔那堤", "type": "鮮奶茶", "caffeine_free": true, "tag": "店長推薦", "promo": "" }
+      ]
+    },
+    {
+      "name": "迷客夏",
+      "drinks": [
+        { "name": "娜杯紅茶拿鐵", "type": "鮮奶茶", "caffeine_free": false, "tag": "人氣推薦", "promo": "" },
+        { "name": "芋頭鮮奶", "type": "特調", "caffeine_free": true, "tag": "人氣推薦", "promo": "" },
+        { "name": "輕纖蕎麥茶", "type": "純茶", "caffeine_free": true, "tag": "人氣推薦", "promo": "" }
+      ]
+    }
+  ]
+}
