@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手搖飲推薦轉盤｜每日必點與最新活動</title>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --primary: #ff7a45;
+      --primary-dark: #e25822;
+      --accent: #2ec4b6;
+      --text: #2b2d42;
+      --muted: #6c757d;
+      --border: #f0e6d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #ff9a5a 0%, #ff6b6b 100%);
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(255, 107, 107, 0.2);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.95; }
+    .container {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+    }
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    select, button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      padding: 9px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #ffd8c2;
+      background: #fff5ee;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip input { accent-color: var(--primary); }
+    .wheel-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0 8px;
+    }
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #d62828;
+      position: relative;
+      z-index: 5;
+      margin-bottom: -10px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 50%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .spin-btn {
+      margin-top: 18px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 122, 69, 0.35);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .spin-btn:hover { background: var(--primary-dark); }
+    .spin-btn:active { transform: scale(0.97); }
+    .result-card {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff8f3;
+      border: 1.5px dashed #ff9e75;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .result-title { font-size: 1.3rem; font-weight: 700; color: var(--primary-dark); }
+    .result-sub { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+    .promo-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: #ffe3e3;
+      color: #c92a2a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .brand-section { margin-bottom: 18px; }
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #ffe8dc;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drink-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .drink-item {
+      border: 1px solid #f1ece4;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fffdfa;
+    }
+    .drink-name { font-weight: 700; font-size: 0.98rem; }
+    .meta {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+    .tag {
+      background: #eef6ff;
+      color: #1c7ed6;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .tag.caffeine-free { background: #e6fcf5; color: #0ca678; }
+    .tag.promo { background: #fff0f6; color: #c2255c; font-weight: 700; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧋 手搖飲推薦轉盤</h1>
+    <p id="updateInfo">正在載入最新手搖飲推薦與活動資料...</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="controls">
+        <select id="brandSelect">
+          <option value="ALL">全部品牌</option>
+        </select>
+        <select id="typeSelect">
+          <option value="ALL">全部類別</option>
+          <option value="純茶">純茶</option>
+          <option value="奶茶">奶茶</option>
+          <option value="鮮奶茶">鮮奶茶</option>
+          <option value="果茶">果茶</option>
+          <option value="特調">特調</option>
+        </select>
+        <label class="chip">
+          <input type="checkbox" id="caffeineFreeOnly" />
+          只看無咖啡因
+        </label>
+      </div>
+
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="340" height="340"></canvas>
+        <button class="spin-btn" id="spinBtn">開始轉動！</button>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-title">今天喝哪一杯？</div>
+        <div class="result-sub">按「開始轉動！」幫你抽一杯推薦飲品</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin: 0 0 14px; font-size: 1.2rem;">📋 各家必點與近期活動</h2>
+      <div id="menuContainer">載入中...</div>
+      <div class="footer-note" id="poolCount"></div>
+    </section>
+  </main>
+
+  <script>
+    const colors = ["#ffadad", "#ffd6a5", "#fdffb6", "#caffbf", "#9bf6ff", "#a0c4ff", "#bdb2ff", "#ffc6ff"];
+    let rawData = { last_updated: "", brands: [] };
+    let filteredItems = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const brandSelect = document.getElementById("brandSelect");
+    const typeSelect = document.getElementById("typeSelect");
+    const caffeineFreeOnly = document.getElementById("caffeineFreeOnly");
+    const spinBtn = document.getElementById("spinBtn");
+    const resultCard = document.getElementById("resultCard");
+    const menuContainer = document.getElementById("menuContainer");
+    const updateInfo = document.getElementById("updateInfo");
+    const poolCount = document.getElementById("poolCount");
+
+    async function loadData() {
+      try {
+        const res = await fetch("./drinks.json?t=" + Date.now());
+        rawData = await res.json();
+        updateInfo.textContent = `資料更新日期：${rawData.last_updated || "近期"}｜涵蓋南部在地與連鎖手搖飲`;
+        populateBrands();
+        applyFilters();
+      } catch (err) {
+        updateInfo.textContent = "目前無法讀取 drinks.json，請確認檔案已建立。";
+      }
+    }
+
+    function populateBrands() {
+      brandSelect.innerHTML = `<option value="ALL">全部品牌</option>`;
+      (rawData.brands || []).forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b.name;
+        opt.textContent = b.name;
+        brandSelect.appendChild(opt);
+      });
+    }
+
+    function applyFilters() {
+      const selectedBrand = brandSelect.value;
+      const selectedType = typeSelect.value;
+      const onlyNoCaffeine = caffeineFreeOnly.checked;
+
+      filteredItems = [];
+      let listHtml = "";
+
+      (rawData.brands || []).forEach(brand => {
+        if (selectedBrand !== "ALL" && brand.name !== selectedBrand) return;
+
+        const matchingDrinks = (brand.drinks || []).filter(d => {
+          if (selectedType !== "ALL" && d.type !== selectedType) return false;
+          if (onlyNoCaffeine && !d.caffeine_free) return false;
+          return true;
+        });
+
+        if (matchingDrinks.length === 0) return;
+
+        matchingDrinks.forEach(d => {
+          filteredItems.push({ ...d, brandName: brand.name });
+        });
+
+        listHtml += `
+          <div class="brand-section">
+            <div class="brand-title"><span>${brand.name}</span></div>
+            <div class="drink-list">
+              ${matchingDrinks.map(d => `
+                <div class="drink-item">
+                  <div class="drink-name">${d.name}</div>
+                  <div class="meta">
+                    ${d.type ? `<span class="tag">${d.type}</span>` : ""}
+                    ${d.tag ? `<span class="tag">${d.tag}</span>` : ""}
+                    ${d.caffeine_free ? `<span class="tag caffeine-free">無咖啡因</span>` : ""}
+                    ${d.promo ? `<span class="tag promo">🎉 ${d.promo}</span>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      menuContainer.innerHTML = listHtml || `<p style="color:#888;">目前篩選條件下沒有符合的飲品，換個條件試試！</p>`;
+      poolCount.textContent = `目前轉盤共有 ${filteredItems.length} 款飲品可抽`;
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (filteredItems.length === 0) {
+        ctx.fillStyle = "#f1f3f5";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#666";
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("無可抽飲品", cx, cy);
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / filteredItems.length;
+
+      filteredItems.forEach((item, i) => {
+        const start = currentAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#222";
+        ctx.font = filteredItems.length > 14 ? "bold 11px sans-serif" : "bold 13px sans-serif";
+        const label = `${item.brandName.split("（")[0]}・${item.name}`.slice(0, 11);
+        ctx.fillText(label, r - 12, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#ff7a45";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || filteredItems.length === 0) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+
+      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+      const targetAngle = currentAngle + extraSpins;
+      const duration = 3200;
+      const startTime = performance.now();
+      const startAngle = currentAngle;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentAngle = currentAngle % (Math.PI * 2);
+          isSpinning = false;
+          spinBtn.disabled = false;
+          showWinner();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function showWinner() {
+      const sliceAngle = (Math.PI * 2) / filteredItems.length;
+      const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 4) % (Math.PI * 2);
+      const idx = Math.floor(pointerAngle / sliceAngle) % filteredItems.length;
+      const winner = filteredItems[idx];
+
+      resultCard.innerHTML = `
+        <div class="result-title">🎉 ${winner.brandName}｜${winner.name}</div>
+        <div class="result-sub">${winner.type || ""} ${winner.tag ? "・" + winner.tag : ""} ${winner.caffeine_free ? "・無咖啡因" : ""}</div>
+        ${winner.promo ? `<div class="promo-badge">活動：${winner.promo}</div>` : ""}
+      `;
+    }
+
+    brandSelect.addEventListener("change", applyFilters);
+    typeSelect.addEventListener("change", applyFilters);
+    caffeineFreeOnly.addEventListener("change", applyFilters);
+    spinBtn.addEventListener("click", spinWheel);
+
+    loadData();
+  </script>
+</body>
+</html>
